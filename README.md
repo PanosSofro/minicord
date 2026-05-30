@@ -1,0 +1,1 @@
+Mini discord fullstack application
