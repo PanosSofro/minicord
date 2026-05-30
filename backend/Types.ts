@@ -1,0 +1,14 @@
+export interface Server {
+    id: number,
+    name: string,
+    owner_id: number,
+    created: string
+}
+
+export interface User {
+    id: number,
+    username: string,
+    password: string,
+    avatar_url: string,
+    created: string
+}
