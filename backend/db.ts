@@ -1,9 +1,11 @@
-import { Pool } from "pg";
+import { Client } from "pg";
+import dotenv from "dotenv"
 
-export const pool = new Pool({
-    user: "postgres",
-    host: "localhost",
-    database: "fullstack",
-    password: "0000",
-    port: 5432
+dotenv.config()
+
+export const client = new Client({
+    connectionString: process.env.PGURI
 })
+
+client.connect();
+

@@ -1,7 +1,7 @@
 import cors from 'cors'
 import express from 'express'
 import type { Request, Response } from 'express'
-import {pool} from './db.ts'
+import {client} from './db.ts'
 import type { User, Server } from './Types.ts'
 
 const app = express()
@@ -9,8 +9,14 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
-app.get('/register', async (req: Request, res: Response) => {
-   
+app.get('/', async (req: Request, res: Response) => {
+   const {rows} = await client.query("SELECT * FROM channels;")
+    
+   res.send(rows)
+})
+
+app.post('/login', async (req: Request, res: Response) => {
+    res.send('HELLO')
 })
 
 app.listen(8080, () => {

@@ -1,10 +1,38 @@
+import LandingPage from './Pages/LandingPage'
+import RegisterPage from './Pages/RegisterPage'
+
+import {
+  createHashRouter,
+  Link,
+  Outlet,
+  RouterProvider
+} from 'react-router-dom'
+
 function App() {
-  
-  return (
-    <>
-      <h1>Hellooo</h1>
-    </>
-  );
+  const router = createHashRouter([
+    {
+      children: [
+        { element: <LandingPage />, path: '/' },
+        {element: <RegisterPage/>, path: '/register'}
+      ],
+      element: (
+        <>
+          <nav>
+            <ul>
+              <li>
+                <Link to="/">Hem</Link>
+              </li>
+            </ul>
+          </nav>
+          <main>
+            <Outlet />
+          </main>
+        </>
+      )
+    }
+  ])
+
+  return <RouterProvider router={router} />
 }
 
-export default App;
+export default App
