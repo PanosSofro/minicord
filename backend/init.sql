@@ -1,8 +1,8 @@
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS servers;
-DROP TABLE IF EXISTS server_users;
-DROP TABLE IF EXISTS channels;
-DROP TABLE IF EXISTS messages; 
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS servers CASCADE;
+DROP TABLE IF EXISTS server_users CASCADE;
+DROP TABLE IF EXISTS channels CASCADE;
+DROP TABLE IF EXISTS messages CASCADE; 
 
 CREATE TABLE users (id SERIAL PRIMARY KEY, username TEXT UNIQUE, password TEXT CHECK(length(password) >= 6), avatar_url TEXT, created TIMESTAMP DEFAULT NOW()); 
 INSERT INTO users (username, password) VALUES ('amanda', 'chipsss');
