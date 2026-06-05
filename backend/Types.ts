@@ -12,3 +12,8 @@ export interface User {
     avatar_url: string,
     created: string
 }
+
+export interface Account {
+    username: string,
+    password: string
+}
