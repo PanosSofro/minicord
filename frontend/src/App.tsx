@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import LandingPage from './Pages/LandingPage'
 import RegisterPage from './Pages/RegisterPage'
+import Dashboard from './Pages/Dashboard'
 
 import {
   createHashRouter,
@@ -9,11 +11,13 @@ import {
 } from 'react-router-dom'
 
 function App() {
+  
   const router = createHashRouter([
     {
       children: [
         { element: <LandingPage />, path: '/' },
-        {element: <RegisterPage/>, path: '/register'}
+        {element: <RegisterPage/>, path: '/register'},
+        {element: <Dashboard/>, path: '/dashboard'}
       ],
       element: (
         <>

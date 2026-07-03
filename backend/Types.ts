@@ -15,5 +15,7 @@ export interface User {
 
 export interface Account {
     username: string,
-    password: string
+    password: string,
+    id: number,
+    avatar_url: string
 }
