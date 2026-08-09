@@ -1,6 +1,7 @@
 import type { Server, Socket } from 'socket.io';
 
 export default function socketHandler(io: Server) {
+  
   io.on('connection', (socket: Socket) => {
     console.log('User connected:', socket.id);
 
@@ -9,9 +10,9 @@ export default function socketHandler(io: Server) {
       socket.join(`server-${serverId}`);
     });
 
-    socket.on('inviteToGame', ({ from, to }: { from: string; to: string }) => {
-      console.log(`User ${from} invited ${to} to a game`);
-      io.emit('InviteToGame', { from, to });
+    socket.on('inviteToGame', (data) => {
+      console.log(`User ${data.from} invited ${data.to} to a game`);
+      io.emit('inviteToGame', data);
     });
 
     socket.on('message', (data) => {

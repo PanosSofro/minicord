@@ -151,6 +151,11 @@ export default function Servers({ selectedServerId, setSelectedServerId }: Serve
             value={joinServerName}
             onChange={(e) => setJoinServerName(e.target.value)}
             placeholder="Enter server name"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                joinServerByName();
+              }
+            }}
           />
           <button
             type="button"

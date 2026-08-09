@@ -171,6 +171,8 @@ const io = new Server(httpServer, {
 
 socketHandler(io);
 
-httpServer.listen(8080, () => {
-  console.log('open on port 8080');
+const port = Number(process.env.PORT) || 8080;
+
+httpServer.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
 });
