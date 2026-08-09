@@ -1,53 +1,62 @@
-import { useState } from "react"
+import { useState } from 'react';
+import type { Account } from '../Types';
+import {  useNavigate } from 'react-router-dom';
 
-interface Account {
-  username: string,
-  password: string
-}
+function RegisterPage() {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const navigate = useNavigate();
 
-function RegisterPage(){
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+  async function handleSubmit(e: any) {
+    e.preventDefault();
 
-  async function handleSubmit(e: any){
-    e.preventDefault
-    
     const newAccount: Account = {
       username: username,
-      password: password
-    }
+      password: password,
+    };
 
     await fetch('http://localhost:8080/register', {
       method: 'POST',
       headers: {
-        "Content-Type": "application/json"
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(newAccount)
-    })
+      body: JSON.stringify(newAccount),
+    });
+
+    navigate('/');
   }
 
-    return (<>
-      <label>
-        username
-        <input
-          name="username"
-          placeholder="username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-      </label>
-      <label>
-        Lösenord
-        <input
-          name="password"
-          placeholder="Lösenord"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
-      <input type="submit" value="Skicka" onClick={handleSubmit}/>
-    </>)
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>Create account</h1>
+        <form onSubmit={handleSubmit}>
+          <label>
+            Username
+            <input
+              name="username"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </label>
+          <label>
+            Password
+            <input
+              name="password"
+              placeholder="Password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          <button type="submit" className="primary">
+            Register
+          </button>
+        </form>
+      </div>
+    </div>
+  );
 }
 
-export default RegisterPage
+export default RegisterPage;

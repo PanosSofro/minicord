@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react'
 import LandingPage from './Pages/LandingPage'
 import RegisterPage from './Pages/RegisterPage'
 import Dashboard from './Pages/Dashboard'
 
 import {
   createHashRouter,
-  Link,
   Outlet,
   RouterProvider
 } from 'react-router-dom'
@@ -17,21 +15,14 @@ function App() {
       children: [
         { element: <LandingPage />, path: '/' },
         {element: <RegisterPage/>, path: '/register'},
-        {element: <Dashboard/>, path: '/dashboard'}
+        {element: <Dashboard/>, path: '/dashboard/:userID'}
       ],
       element: (
-        <>
-          <nav>
-            <ul>
-              <li>
-                <Link to="/">Hem</Link>
-              </li>
-            </ul>
-          </nav>
+        <div className="app-shell">
           <main>
             <Outlet />
           </main>
-        </>
+        </div>
       )
     }
   ])

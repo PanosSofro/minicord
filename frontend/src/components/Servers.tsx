@@ -1,0 +1,199 @@
+import { useState, useEffect } from 'react';
+import { socket } from '../socket';
+import type {User, ServersProps} from '../Types';
+import type { ServerType } from '../../../backend/Types.ts';
+
+export default function Servers({ selectedServerId, setSelectedServerId }: ServersProps) {
+  const [servers, setServers] = useState<ServerType[]>([]);
+  const [showCreateServerModal, setShowCreateServerModal] = useState<boolean>(false);
+  const [newServerName, setNewServerName] = useState<string>('');
+  const [joinServerName, setJoinServerName] = useState<string>('');
+  const [joinError, setJoinError] = useState<string>('');
+
+  function getCurrentAccount() {
+    return JSON.parse(sessionStorage.getItem('currentaccount') || 'null') as User | null;
+  }
+
+  async function fetchServers() {
+    const currAcc = getCurrentAccount();
+    if (!currAcc?.id) return;
+
+    const res = await fetch(`http://localhost:8080/dashboard/${currAcc.id}`);
+    const response = await res.json();
+    setServers(response);
+  }
+
+  useEffect(() => {
+    fetchServers();
+  }, []);
+
+  async function leaveServer(serverId: number) {
+    const currAcc = getCurrentAccount();
+    if (!currAcc) return;
+
+    await fetch('http://localhost:8080/leave-server', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ serverId, userId: currAcc.id }),
+    });
+    if (selectedServerId === serverId) {
+      setSelectedServerId(null);
+    }
+    fetchServers();
+  }
+
+  async function joinServerByName() {
+    const currAcc = getCurrentAccount();
+    if (!currAcc?.id || !joinServerName.trim()) return;
+
+    setJoinError('');
+
+    const res = await fetch('http://localhost:8080/join-server-by-name', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        serverName: joinServerName.trim(),
+        userId: currAcc.id,
+      }),
+    });
+
+    if (!res.ok) {
+      const body = await res.json();
+      setJoinError(body.error || 'Could not join server');
+      return;
+    }
+
+    setJoinServerName('');
+    fetchServers();
+  }
+
+  async function createServer() {
+    const currAcc = getCurrentAccount();
+    if (!currAcc?.id || !newServerName.trim()) return;
+
+    await fetch('http://localhost:8080/create-server', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: newServerName.trim(),
+        owner_id: currAcc.id,
+      }),
+    });
+
+    setNewServerName('');
+    setShowCreateServerModal(false);
+    fetchServers();
+  }
+
+  function JoinServer(serverId: number) {
+    setSelectedServerId(serverId);
+    socket.emit('joinServer', { serverId });
+  }
+
+  return (
+    <div>
+      <div className="panel-header">
+        <div>
+          <h1>Servers</h1>
+          <p className="panel-summary">Select or create a server to start chatting.</p>
+        </div>
+        <button
+          type="button"
+          className="primary small"
+          onClick={() => setShowCreateServerModal(true)}
+        >
+          Create
+        </button>
+      </div>
+
+      {showCreateServerModal && (
+        <div>
+          <div>
+            <h2>Create new server</h2>
+            <input
+              type="text"
+              value={newServerName}
+              onChange={(e) => setNewServerName(e.target.value)}
+              placeholder="Server name"
+            />
+            <button
+              type="button"
+              className="primary"
+              onClick={createServer}
+              disabled={!newServerName.trim()}
+            >
+              Create
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setShowCreateServerModal(false);
+                setNewServerName('');
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="panel-block server-jump-block">
+        <div className="panel-subheader">
+          <div>
+            <h2>Join server</h2>
+            <p className="panel-summary">Quickly join an existing server by name.</p>
+          </div>
+        </div>
+        <div className="server-action-row">
+          <input
+            type="text"
+            value={joinServerName}
+            onChange={(e) => setJoinServerName(e.target.value)}
+            placeholder="Enter server name"
+          />
+          <button
+            type="button"
+            className="primary"
+            onClick={joinServerByName}
+            disabled={!joinServerName.trim()}
+          >
+            Join
+          </button>
+        </div>
+        {joinError && <p>{joinError}</p>}
+      </div>
+
+      <div className="panel-selected-wrap">
+        <p className="panel-summary panel-selected">
+          Selected server: {servers.find((s) => s.id === selectedServerId)?.name ?? 'none'}
+        </p>
+      </div>
+      <ul className="server-list">
+        {servers.map((server) => {
+          const isActive = server.id === selectedServerId;
+          return (
+            <li key={server.id} className={`server-item ${isActive ? 'active-server' : ''}`}>
+              <div className="server-item-left">
+                <div className="server-title-row">
+                  <button
+                    type="button"
+                    className="secondary server-title-button"
+                    onClick={() => JoinServer(server.id)}
+                  >
+                    {server.name}
+                  </button>
+                  <span className="server-badge">#{server.id}</span>
+                </div>
+                <p className="server-subtext">Tap to join this server</p>
+              </div>
+              <button type="button" className="danger small" onClick={() => leaveServer(server.id)}>
+                Leave
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

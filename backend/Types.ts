@@ -1,4 +1,4 @@
-export interface Server {
+export interface ServerType {
     id: number,
     name: string,
     owner_id: number,
@@ -19,3 +19,4 @@ export interface Account {
     id: number,
     avatar_url: string
 }
+

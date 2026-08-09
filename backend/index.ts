@@ -1,68 +1,176 @@
-import cors from 'cors'
-import express from 'express'
-import type { Request, Response } from 'express'
-import {client} from './db.ts'
-import type {Account, Server}  from './Types.ts'
+import cors from 'cors';
+import express from 'express';
+import type { Request, Response } from 'express';
+import http from 'http';
+import { Server } from 'socket.io';
+import { client } from './db.ts';
+import type { Account, ServerType } from './Types.ts';
+import socketHandler from './socket.ts';
 
-const app = express()
+const app = express();
 
-app.use(cors())
-app.use(express.json())
+app.use(cors());
+app.use(express.json());
 
+app.post('/login', async (req: Request<void, void, Account, void>, res: Response) => {
+  try {
+    const account = req.body;
 
-app.post('/login', async (req: Request, res: Response) => {
-    
-try {
-    const account: Account = req.body;
-
-    const result = await client.query('SELECT * FROM users WHERE username = $1', [account.username])
+    const result = await client.query<Account>('SELECT * FROM users WHERE username = $1', [
+      account.username,
+    ]);
 
     if (result.rows.length === 0) {
-        return res.status(401).json({error: 'Fel användarnamn eller lösenord.'})
+      return res.status(401).json({ error: 'Fel användarnamn eller lösenord.' });
     }
 
-    const dbUser: Account = result.rows[0]
+    const dbUser = result.rows[0];
 
-    if (dbUser.password !== account.password) {
-        return res.status(401).json({error: 'Fel användarnam eller lösenord.'})
+    if (dbUser?.password !== account.password) {
+      return res.status(401).json({ error: 'Fel användarnam eller lösenord.' });
     }
 
-    return res.status(200).json({dbUser})
+    return res.status(200).json({ dbUser });
+  } catch (error) {
+    return res.status(500).json({ error: 'Ett fel inträffade' });
+  }
 
-} catch (error){
-    return res.status(500).json({error: 'Ett fel inträffade'})
-}})
 
-app.post('/register', async (req: Request, res: Response) => {
-    const account: Account = req.body
-   
-    try { 
-        await client.query("INSERT INTO users (username, password) VALUES ($1, $2)", [account.username, account.password])
-    } catch (err) {
-        console.log(err)
-        return res.status(500).send(err)
+});
+
+app.post('/register', async (req: Request<void, void, Account, void>, res: Response) => {
+  const account = req.body;
+
+  try {
+    await client.query('INSERT INTO users (username, password) VALUES ($1, $2)', [
+      account.username,
+      account.password,
+    ]);
+  } catch (err) {
+    console.log(err);
+    return res.status(500).send(err);
+  }
+  res.status(201).send('');
+});
+
+app.post('/create-server', async (req: Request<void, void, ServerType, void>, res: Response) => {
+  const server = req.body;
+
+  try {
+    await client.query('INSERT INTO servers (name, owner_id) VALUES ($1, $2)', [
+      server.name,
+      server.owner_id,
+    ]);
+  } catch (err) {
+    console.log(err);
+    return res.status(500).send(err);
+  }
+   res.status(201).send('');
+});
+
+app.post(
+  '/join-server-by-name',
+  async (req: Request<void, void, { serverName: string; userId: number }, void>, res: Response) => {
+    const { serverName, userId } = req.body;
+
+    if (!serverName?.trim() || !userId) {
+      return res.status(400).json({ error: 'serverName and userId are required' });
     }
-   res.status(201).send('')
-})
-
-app.post('/create-server', async (req: Request, res: Response) => {
-    const server: Server = req.body
 
     try {
-        await client.query("INSERT INTO servers (name, owner_id) VALUES ($1, $2)", [server.name, server.owner_id])
+      const serverResult = await client.query('SELECT id FROM servers WHERE name = $1', [
+        serverName.trim(),
+      ]);
+
+      if (serverResult.rows.length === 0) {
+        return res.status(404).json({ error: 'Server not found' });
+      }
+
+      const serverId: number = serverResult.rows[0].id;
+
+      await client.query(
+        `INSERT INTO server_users (server_id, user_id)
+       VALUES ($1, $2)
+       ON CONFLICT (user_id, server_id) DO NOTHING`,
+        [serverId, userId],
+      );
+
+      return res.status(200).json({ serverId });
     } catch (err) {
-        console.log(err)
-        return res.status(500).send(err)
+      console.log(err);
+      return res.status(500).json({ error: 'Could not join server' });
     }
-})
+  },
+);
 
-app.get('/get-servers', async (req: Request, res: Response) => {
-    const {rows} = await client.query<Server>("SELECT * FROM servers;")
+app.get(
+  '/dashboard/:userID',
+  async (req: Request<{ userID: string }, void, void, void>, res: Response) => {
+    const { rows } = await client.query<{ server_id: number }>(
+      'SELECT server_id FROM server_users WHERE user_id = $1',
+      [req.params.userID],
+    );
 
-    //Get Servers
-    res.json(rows)
-})
+    const server_ids: Number[] = rows.map((id) => id.server_id);
 
-app.listen(8080, () => {
-    console.log('open on port 8080')
-})
+    const servers = await client.query<ServerType>('SELECT * FROM servers WHERE id = ANY($1)', [
+      server_ids,
+    ]);
+
+    res.json(servers.rows);
+  },
+);
+
+app.post(
+  '/leave-server',
+  async (req: Request<void, void, { serverId: number; userId: number }, void>, res: Response) => {
+    const { serverId, userId } = req.body;
+
+    try {
+      await client.query('DELETE FROM server_users WHERE server_id = $1 AND user_id = $2', [
+        serverId,
+        userId,
+      ]);
+      res.status(200).json({ message: 'Left server successfully' });
+    } catch (err) {
+      console.log(err);
+      res.status(500).json({ error: 'Could not leave server' });
+    }
+  },
+);
+
+app.delete(
+  '/servers/:serverId',
+  async (req: Request<{ serverId: string }, void, void, { userId: string }>, res: Response) => {
+    const serverId = Number(req.params.serverId);
+    const userId = Number(req.query.userId);
+
+    await client.query('DELETE FROM channels WHERE server_id = $1', [serverId]);
+    await client.query('DELETE FROM server_users WHERE server_id = $1', [serverId]);
+
+    const result = await client.query<Number>(
+      'DELETE FROM servers WHERE id = $1 AND owner_id = $2 RETURNING id',
+      [serverId, userId],
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(403).json({ error: 'Not owner or server not found' });
+    }
+
+    res.status(200).json({ success: true });
+  },
+);
+
+const httpServer = http.createServer(app);
+
+const io = new Server(httpServer, {
+  cors: {
+    origin: 'http://localhost:5173',
+  },
+});
+
+socketHandler(io);
+
+httpServer.listen(8080, () => {
+  console.log('open on port 8080');
+});
