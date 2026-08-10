@@ -9,7 +9,17 @@ import socketHandler from './socket.ts';
 
 const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: [
+      'https://minicord-git-main-panos-projects-5c79a583.vercel.app',
+      'https://minicord-jet.vercel.app', 
+      'http://localhost:3000',
+      'http://localhost:5173',
+    ],
+    credentials: true,
+  }),
+);
 app.use(express.json());
 
 app.post('/login', async (req: Request<void, void, Account, void>, res: Response) => {
