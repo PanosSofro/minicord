@@ -24,4 +24,6 @@ export interface User {
 export interface ServersProps {
     selectedServerId: number | null;
     setSelectedServerId: (serverId: number | null) => void;
+    setServerMembers: (members: User[]) => void;
+    setCurrentUsername: (username: string) => void;
 }

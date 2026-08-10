@@ -293,7 +293,7 @@ button.small {
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.chat-meta {
+.chat-info {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -302,7 +302,7 @@ button.small {
   font-size: 0.9rem;
 }
 
-.chat-meta strong {
+.chat-info strong {
   color: #ffffff;
   font-weight: 600;
 }
@@ -342,4 +342,51 @@ button.small {
   .dashboard-page {
     grid-template-columns: 1fr;
   }
+}
+
+.members-panel {
+  width: 240px;
+  height: fit-content;
+  background-color: #111827; 
+  padding: 16px 8px;
+  box-sizing: border-box;
+  color: #949ba4;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08)
+}
+
+.members-header {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0 8px 8px 8px;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 20px;
+}
+
+.member-card {
+  padding: 6px 8px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.member-card:hover {
+  background-color: #35373c; 
+  color: #dbdee1;
+}
+
+.member-name {
+  font-size: 15px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
 }

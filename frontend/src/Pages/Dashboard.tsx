@@ -1,18 +1,37 @@
 import { useState } from 'react';
 import Servers from '../components/Servers';
 import Chat from '../components/Chat';
+import type { User } from '../Types.ts';
 
 function Dashboard() {
   const [selectedServerId, setSelectedServerId] = useState<number | null>(null);
-
+  const [serverMembers, setServerMembers] = useState<User[]>([]);
+  const [currentUsername, setCurrentUsername] = useState<string>('')
 
   return (
     <div className="dashboard-page">
       <div className="servers-panel">
-        <Servers selectedServerId={selectedServerId} setSelectedServerId={setSelectedServerId} />
+        <h1>{currentUsername.toLocaleUpperCase()}</h1>
+        <Servers
+          selectedServerId={selectedServerId}
+          setSelectedServerId={setSelectedServerId}
+          setServerMembers={setServerMembers}
+          setCurrentUsername={setCurrentUsername}
+        />
       </div>
       <div className="chat-panel">
         <Chat selectedServerId={selectedServerId} />
+      </div>
+      <div className="members-panel">
+        <h3 className="members-header">MEMBERS — {serverMembers?.length || 0}</h3>
+
+        <div className="members-list">
+          {serverMembers?.map((mem) => (
+            <div key={mem.id || mem.username} className="member-card">
+              <span className="member-name">{mem.username.toLocaleUpperCase()}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

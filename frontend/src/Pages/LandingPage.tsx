@@ -24,11 +24,6 @@ function LandingPage() {
       body: JSON.stringify(newAccount),
     });
 
-    if (!res.ok) {
-      const errorData = await res.json();
-      throw new Error(errorData.error || 'Inloggningen misslyckades');
-    }
-
     const account = await res.json();
 
     sessionStorage.setItem('currentaccount', JSON.stringify(account.dbUser));

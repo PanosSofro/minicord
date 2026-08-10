@@ -9,6 +9,10 @@ export default function socketHandler(io: Server) {
       console.log(`User ${socket.id} joined server ${serverId}`);
       socket.join(`server-${serverId}`);
     });
+    
+    socket.on('startGame', (data) => {
+      io.emit('startGame', data);
+    });
 
     socket.on('inviteToGame', (data) => {
       console.log(`User ${data.from} invited ${data.to} to a game`);

@@ -34,8 +34,6 @@ app.post('/login', async (req: Request<void, void, Account, void>, res: Response
   } catch (error) {
     return res.status(500).json({ error: 'Ett fel inträffade' });
   }
-
-
 });
 
 app.post('/register', async (req: Request<void, void, Account, void>, res: Response) => {
@@ -65,8 +63,45 @@ app.post('/create-server', async (req: Request<void, void, ServerType, void>, re
     console.log(err);
     return res.status(500).send(err);
   }
-   res.status(201).send('');
+  res.status(201).send('');
 });
+
+app.post('/server-members', async (req: Request<void, void, {serverId: string}, void>, res: Response) => {
+  
+  const {serverId} = req.body
+
+  if (!serverId) {
+  return res.status(400).json({
+    error: 'serverId is required',
+  });
+}
+
+  try {
+    const members = await client.query('SELECT user_id FROM server_users WHERE server_id = $1', [serverId])
+
+    if (members.rows.length === 0) {
+      return res.status(400).json({error: 'No users in this server'})
+    }
+
+    return res.status(200).json({members: members.rows})
+  } catch (err) {
+    console.log(err)
+    res.status(400).send('failed')
+  }
+
+});
+
+app.post('/get-members', async (req: Request<void, {}, {members: []}, void>, res: Response) => {
+  const {members} = req.body
+
+  try {
+    const users = await client.query('SELECT * FROM users WHERE id = ANY($1)', [members])
+    res.status(200).json({users: users.rows})
+  } catch (err) {
+    console.log(err)
+    res.status(400).send({error: 'Could not fetch users'})
+  }
+})
 
 app.post(
   '/join-server-by-name',
@@ -94,6 +129,7 @@ app.post(
        ON CONFLICT (user_id, server_id) DO NOTHING`,
         [serverId, userId],
       );
+      
 
       return res.status(200).json({ serverId });
     } catch (err) {

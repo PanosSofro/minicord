@@ -5,8 +5,8 @@ DROP TABLE IF EXISTS channels CASCADE;
 DROP TABLE IF EXISTS messages CASCADE; 
 
 CREATE TABLE users (id SERIAL PRIMARY KEY, username TEXT UNIQUE, password TEXT CHECK(length(password) >= 6), avatar_url TEXT, created TIMESTAMP DEFAULT NOW()); 
-INSERT INTO users (username, password) VALUES ('vanja', 'chipsss');
-INSERT INTO users (username, password) VALUES ('panos', 'chipsss');
+INSERT INTO users (username, password) VALUES ('vanja', 'vanjaaa');
+INSERT INTO users (username, password) VALUES ('panos', 'panosss');
 
 CREATE TABLE servers (id SERIAL PRIMARY KEY, name TEXT, owner_id INT REFERENCES users(id), created TIMESTAMP DEFAULT NOW()); 
 INSERT INTO servers (name, owner_id) VALUES ('gaming', 1);
