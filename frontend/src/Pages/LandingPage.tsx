@@ -30,13 +30,15 @@ function LandingPage() {
 
     console.log(account);
 
-    if (account.error) {
+    if (!res.ok || account.error) {
       setShowError(account.error);
+      return;
     }
 
-    sessionStorage.setItem('currentaccount', JSON.stringify(account.dbUser));
-
-    navigate(`/dashboard/${account.data.dbUser.id}`);
+    if (account.dbUser) {
+      sessionStorage.setItem('currentaccount', JSON.stringify(account.dbUser));
+      navigate(`/dashboard/${account.dbUser.id}`);
+    }
   }
 
   return (
