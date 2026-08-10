@@ -16,6 +16,7 @@ app.use(
       'https://minicord-jet.vercel.app', 
       'http://localhost:3000',
       'http://localhost:5173',
+      'http://localhost:8080'
     ],
     credentials: true,
   }),
@@ -217,6 +218,7 @@ const io = new Server(httpServer, {
       'http://localhost:5173',
       'https://minicord-jet.vercel.app',
       'https://minicord-git-master-panos-projects-5c79a583.vercel.app',
+      'http://localhost:8080'
     ],
     credentials: true,
     methods: ['GET', 'POST'],
