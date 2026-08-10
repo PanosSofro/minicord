@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { Account } from '../Types';
 
 function LandingPage() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [showError, setShowError] = useState<string>('');
 
   const navigate = useNavigate();
 
@@ -25,6 +26,12 @@ function LandingPage() {
     });
 
     const account = await res.json();
+
+    console.log(account);
+
+    if (account.error) {
+      setShowError(account.error);
+    }
 
     sessionStorage.setItem('currentaccount', JSON.stringify(account.dbUser));
 
@@ -58,6 +65,7 @@ function LandingPage() {
           <button type="submit" className="primary">
             Sign in
           </button>
+          {showError && <p style={{ color: 'red' }}>{showError}</p>}
         </form>
         <p className="auth-footer">
           <Link to="/register">Create an account</Link>

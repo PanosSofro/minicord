@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { Account } from '../Types';
-import {  useNavigate } from 'react-router-dom';
+import {  useNavigate, Link } from 'react-router-dom';
 
 function RegisterPage() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
   const navigate = useNavigate();
 
   async function handleSubmit(e: any) {
@@ -14,7 +14,7 @@ function RegisterPage() {
       username: username,
       password: password,
     };
-
+    
     await fetch('http://localhost:8080/register', {
       method: 'POST',
       headers: {
@@ -54,6 +54,7 @@ function RegisterPage() {
             Register
           </button>
         </form>
+        <Link to={'/'}>Login</Link>
       </div>
     </div>
   );

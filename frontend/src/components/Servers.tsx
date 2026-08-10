@@ -109,7 +109,6 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
     <div>
       <div className="panel-header">
         <div>
-          <h1>Servers</h1>
           <p className="panel-summary">Select or create a server to start chatting.</p>
         </div>
         <button
@@ -193,7 +192,8 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
           Selected server: {servers.find((s) => s.id === selectedServerId)?.name ?? 'none'}
         </p>
       </div>
-      <ul className="server-list">
+      <h1>Servers</h1>
+      <ul className="server-list"> 
         {servers.map((server) => {
           const isActive = server.id === selectedServerId;
           return (

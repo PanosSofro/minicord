@@ -92,6 +92,11 @@ button.small {
   gap: 24px;
 }
 
+.auth-page {
+  margin-top: 2rem;
+  width: 35vw;
+}
+
 .servers-panel,
 .chat-panel,
 .auth-card {
@@ -109,6 +114,7 @@ button.small {
 .auth-card form {
   display: grid;
   gap: 18px;
+
 }
 
 .auth-card label {
