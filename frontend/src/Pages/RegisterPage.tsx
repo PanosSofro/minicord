@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { Account } from '../Types';
 import {  useNavigate, Link } from 'react-router-dom';
+import { BACKEND_URL } from '../config';
+
 
 function RegisterPage() {
   const [username, setUsername] = useState<string>('');
@@ -14,8 +16,8 @@ function RegisterPage() {
       username: username,
       password: password,
     };
-    
-    await fetch('http://localhost:8080/register', {
+
+    await fetch(`${BACKEND_URL}/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
