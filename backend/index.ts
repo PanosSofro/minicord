@@ -203,9 +203,13 @@ const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
   cors: {
-    origin: ['http://localhost:5173', 'https://minicord-jet.vercel.app', 'https://minicord-git-master-panos-projects-5c79a583.vercel.app/'],
+    origin: [
+      'http://localhost:5173',
+      'https://minicord-jet.vercel.app',
+      'https://minicord-git-master-panos-projects-5c79a583.vercel.app',
+    ],
     credentials: true,
-    methods: ['GET', 'POST']
+    methods: ['GET', 'POST'],
   },
 });
 
