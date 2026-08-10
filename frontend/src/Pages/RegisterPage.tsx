@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Account } from '../Types';
 import {  useNavigate, Link } from 'react-router-dom';
-import { BACKEND_URL } from '../config';
+import { BACKEND_URL } from '../config.ts';
 
 
 function RegisterPage() {

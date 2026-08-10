@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Account } from '../Types';
-import {BACKEND_URL} from '../config'
+import {BACKEND_URL} from '../config.ts'
 
 function LandingPage() {
   const [username, setUsername] = useState<string>('');
