@@ -36,7 +36,7 @@ function LandingPage() {
 
     sessionStorage.setItem('currentaccount', JSON.stringify(account.dbUser));
 
-    navigate(`/dashboard/${account.dbUser.id}`);
+    navigate(`/dashboard/${account.data.dbUser.id}`);
   }
 
   return (
