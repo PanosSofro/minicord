@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { socket } from '../socket';
 import type { User, ServersProps } from '../Types';
 import type { ServerType } from '../../../backend/Types.ts';
+import { BACKEND_URL } from '../config.ts';
 
 export default function Servers({ selectedServerId, setSelectedServerId, setServerMembers, setCurrentUsername }: ServersProps) {
   const [servers, setServers] = useState<ServerType[]>([]);
@@ -14,7 +15,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
   }
 
   async function fetchMembers(serverId: number) {
-     const res =  await fetch(`http://localhost:8080/server-members`, {
+     const res =  await fetch(`${BACKEND_URL}/server-members`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ serverId }),
@@ -24,7 +25,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
     
     const memberIds = response.members.map((member: {user_id: number}) => member.user_id)
 
-    const getUsersRes = await fetch('http://localhost:8080/get-members', {
+    const getUsersRes = await fetch(`${BACKEND_URL}/get-members`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ members: memberIds }),
@@ -39,7 +40,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
     const currAcc = getCurrentAccount();
     if (!currAcc?.id) return;
 
-    const res = await fetch(`http://localhost:8080/dashboard/${currAcc.id}`);
+    const res = await fetch(`${BACKEND_URL}/dashboard/${currAcc.id}`);
     const response = await res.json();
     setServers(response);
   }
@@ -53,7 +54,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
     const currAcc = getCurrentAccount();
     if (!currAcc) return;
 
-    await fetch('http://localhost:8080/leave-server', {
+    await fetch(`${BACKEND_URL}/leave-server`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ serverId, userId: currAcc.id }),
@@ -68,7 +69,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
     const currAcc = getCurrentAccount();
     if (!currAcc?.id || !joinServerName.trim()) return;
 
-      await fetch('http://localhost:8080/join-server-by-name', {
+      await fetch(`${BACKEND_URL}/join-server-by-name`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -85,7 +86,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
     const currAcc = getCurrentAccount();
     if (!currAcc?.id || !newServerName.trim()) return;
 
-    await fetch('http://localhost:8080/create-server', {
+    await fetch(`${BACKEND_URL}/create-server`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
