@@ -43,6 +43,7 @@ app.post('/login', async (req: Request<void, void, Account, void>, res: Response
 
     return res.status(200).json({ dbUser });
   } catch (error) {
+    console.error('LOGIN ERROR:', error);
     return res.status(500).json({ error: 'Ett fel inträffade' });
   }
 });
