@@ -3,7 +3,7 @@ export interface Account {
     password: string
 }
 
-export interface ChatMessage {
+export interface MessageData {
   username: string;
   message: string;
   time: string;
@@ -26,4 +26,12 @@ export interface ServersProps {
     setSelectedServerId: (serverId: number | null) => void;
     setServerMembers: (members: User[]) => void;
     setCurrentUsername: (username: string) => void;
+}
+
+export interface MembersResponse {
+    members: { user_id: number }[];
+}
+
+export interface GetUsersRes {
+  users: User[];
 }

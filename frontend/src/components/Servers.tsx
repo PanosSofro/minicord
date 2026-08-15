@@ -1,10 +1,15 @@
 import { useState, useEffect } from 'react';
 import { socket } from '../socket';
-import type { User, ServersProps } from '../Types';
+import type { User, ServersProps, MembersResponse, GetUsersRes } from '../Types';
 import type { ServerType } from '../../../backend/Types.ts';
 import { BACKEND_URL } from '../config.ts';
 
-export default function Servers({ selectedServerId, setSelectedServerId, setServerMembers, setCurrentUsername }: ServersProps) {
+export default function Servers({
+  selectedServerId,
+  setSelectedServerId,
+  setServerMembers,
+  setCurrentUsername,
+}: ServersProps) {
   const [servers, setServers] = useState<ServerType[]>([]);
   const [showCreateServerModal, setShowCreateServerModal] = useState<boolean>(false);
   const [newServerName, setNewServerName] = useState<string>('');
@@ -15,25 +20,25 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
   }
 
   async function fetchMembers(serverId: number) {
-     const res =  await fetch(`${BACKEND_URL}/server-members`, {
+    const res = await fetch(`${BACKEND_URL}/server-members`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ serverId }),
-    })
+    });
 
-    const response = await res.json()
-    
-    const memberIds = response.members.map((member: {user_id: number}) => member.user_id)
+    const response: MembersResponse = await res.json();
+
+    const memberIds = response.members.map((member: { user_id: number }) => member.user_id);
 
     const getUsersRes = await fetch(`${BACKEND_URL}/get-members`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ members: memberIds }),
-    })
+    });
 
-    const getUsersResponse = await getUsersRes.json()
+    const getUsersResponse: GetUsersRes = await getUsersRes.json();
 
-    setServerMembers(getUsersResponse.users)
+    setServerMembers(getUsersResponse.users);
   }
 
   async function fetchServers() {
@@ -47,7 +52,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
 
   useEffect(() => {
     fetchServers();
-    setCurrentUsername(getCurrentAccount()?.username!)
+    setCurrentUsername(getCurrentAccount()?.username!);
   }, []);
 
   async function leaveServer(serverId: number) {
@@ -69,7 +74,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
     const currAcc = getCurrentAccount();
     if (!currAcc?.id || !joinServerName.trim()) return;
 
-      await fetch(`${BACKEND_URL}/join-server-by-name`, {
+    await fetch(`${BACKEND_URL}/join-server-by-name`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -103,7 +108,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
   function JoinServer(serverId: number) {
     setSelectedServerId(serverId);
     socket.emit('joinServer', { serverId });
-    fetchMembers(serverId)
+    fetchMembers(serverId);
   }
 
   return (
@@ -194,7 +199,7 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
         </p>
       </div>
       <h1>Servers</h1>
-      <ul className="server-list"> 
+      <ul className="server-list">
         {servers.map((server) => {
           const isActive = server.id === selectedServerId;
           return (
@@ -222,5 +227,3 @@ export default function Servers({ selectedServerId, setSelectedServerId, setServ
     </div>
   );
 }
-
-
