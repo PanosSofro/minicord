@@ -1,7 +1,6 @@
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS servers CASCADE;
 DROP TABLE IF EXISTS server_users CASCADE;
-DROP TABLE IF EXISTS channels CASCADE;
 DROP TABLE IF EXISTS messages CASCADE; 
 
 CREATE TABLE users (id SERIAL PRIMARY KEY, username TEXT UNIQUE, password TEXT CHECK(length(password) >= 6), avatar_url TEXT, created TIMESTAMP DEFAULT NOW()); 
@@ -16,9 +15,4 @@ CREATE TABLE server_users (server_id INT REFERENCES servers(id), user_id INT REF
 INSERT INTO server_users VALUES (1, 1);
 INSERT INTO server_users VALUES (1, 2);
 INSERT INTO server_users VALUES (2, 1); 
-
-CREATE TABLE channels (id SERIAL PRIMARY KEY, name TEXT, server_id INT REFERENCES servers(id), created TIMESTAMP DEFAULT NOW());
-INSERT INTO channels (name, server_id) VALUES ('text Channel', 1);
-INSERT INTO channels (name, server_id) VALUES ('other Channel', 1);
-INSERT INTO channels (name, server_id) VALUES ('text channel', 2);
 

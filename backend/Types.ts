@@ -20,3 +20,9 @@ export interface Account {
     avatar_url: string
 }
 
+export interface MessageData {
+    username: string,
+    message: string,
+    time: string,
+    serverId: number
+}

@@ -9,7 +9,21 @@ import socketHandler from './socket.ts';
 
 const app = express();
 
-app.use(cors());
+//Vet inte om det här är nödvändigt. Lade till det för att kunna köra backend på render
+app.use(
+  cors({
+    origin: [
+      'https://minicord-git-main-panos-projects-5c79a583.vercel.app',
+      'https://minicord-jet.vercel.app',
+      'http://localhost:3000',
+      'http://localhost:5173',
+      'http://localhost:8080',
+      'https://minicord-sc84.onrender.com',
+    ],
+    credentials: true,
+  }),
+);
+
 app.use(express.json());
 
 app.post('/login', async (req: Request<void, void, Account, void>, res: Response) => {
@@ -32,6 +46,7 @@ app.post('/login', async (req: Request<void, void, Account, void>, res: Response
 
     return res.status(200).json({ dbUser });
   } catch (error) {
+    console.error('LOGIN ERROR:', error);
     return res.status(500).json({ error: 'Ett fel inträffade' });
   }
 });
@@ -45,7 +60,6 @@ app.post('/register', async (req: Request<void, void, Account, void>, res: Respo
       account.password,
     ]);
   } catch (err) {
-    console.log(err);
     return res.status(500).send(err);
   }
   res.status(201).send('');
@@ -60,7 +74,6 @@ app.post('/create-server', async (req: Request<void, void, ServerType, void>, re
       server.owner_id,
     ]);
   } catch (err) {
-    console.log(err);
     return res.status(500).send(err);
   }
   res.status(201).send('');
@@ -88,7 +101,6 @@ app.post(
 
       return res.status(200).json({ members: members.rows });
     } catch (err) {
-      console.log(err);
       res.status(400).send('failed');
     }
   },
@@ -101,7 +113,6 @@ app.post('/get-members', async (req: Request<void, {}, { members: [] }, void>, r
     const users = await client.query('SELECT * FROM users WHERE id = ANY($1)', [members]);
     res.status(200).json({ users: users.rows });
   } catch (err) {
-    console.log(err);
     res.status(400).send({ error: 'Could not fetch users' });
   }
 });
@@ -135,7 +146,6 @@ app.post(
 
       return res.status(200).json({ serverId });
     } catch (err) {
-      console.log(err);
       return res.status(500).json({ error: 'Could not join server' });
     }
   },
@@ -171,7 +181,6 @@ app.post(
       ]);
       res.status(200).json({ message: 'Left server successfully' });
     } catch (err) {
-      console.log(err);
       res.status(500).json({ error: 'Could not leave server' });
     }
   },
@@ -207,6 +216,8 @@ const io = new Server(httpServer, {
       'http://localhost:5173',
       'https://minicord-jet.vercel.app',
       'https://minicord-git-master-panos-projects-5c79a583.vercel.app',
+      'http://localhost:8080',
+      'https://minicord-sc84.onrender.com',
     ],
     credentials: true,
     methods: ['GET', 'POST'],
