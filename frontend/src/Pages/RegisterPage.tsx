@@ -4,19 +4,19 @@ import {  useNavigate, Link } from 'react-router-dom';
 import { BACKEND_URL } from '../config.ts';
 
 function RegisterPage() {
-  const [username, setUsername] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
   async function handleSubmit(e: any) {
     e.preventDefault();
 
     const newAccount: Account = {
-      username: username,
-      password: password,
+      username,
+      password
     };
 
-    await fetch(`${BACKEND_URL}/register`, {
+   const res =  await fetch(`${BACKEND_URL}/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -24,7 +24,9 @@ function RegisterPage() {
       body: JSON.stringify(newAccount),
     });
 
-    navigate('/');
+    if (res.ok) {
+      navigate('/');
+    }
   }
 
   return (
@@ -39,6 +41,7 @@ function RegisterPage() {
               placeholder="Username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              required
             />
           </label>
           <label>
@@ -49,13 +52,14 @@ function RegisterPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              required
             />
           </label>
           <button type="submit" className="primary">
             Register
           </button>
         </form>
-        <Link to={'/'}>Login</Link>
+        <Link to='/'>Login</Link>
       </div>
     </div>
   );

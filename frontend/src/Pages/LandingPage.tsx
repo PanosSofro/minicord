@@ -4,9 +4,9 @@ import type { Account } from '../Types';
 import { BACKEND_URL } from '../config';
 
 function LandingPage() {
-  const [username, setUsername] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
-  const [showError, setShowError] = useState<string>('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showError, setShowError] = useState('');
 
   const navigate = useNavigate();
 
@@ -14,8 +14,8 @@ function LandingPage() {
     e.preventDefault();
 
     const newAccount: Account = {
-      username: username,
-      password: password,
+      username,
+      password
     };
 
     const res = await fetch(`${BACKEND_URL}/login`, {
@@ -27,8 +27,6 @@ function LandingPage() {
     });
 
     const account = await res.json();
-
-    console.log(account);
 
     if (!res.ok || account.error) {
       setShowError(account.error);
@@ -53,6 +51,7 @@ function LandingPage() {
               placeholder="Username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              required
             />
           </label>
           <label>
@@ -63,6 +62,7 @@ function LandingPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              required
             />
           </label>
           <button type="submit" className="primary">

@@ -9,16 +9,10 @@ import socketHandler from './socket.ts';
 
 const app = express();
 
-//Vet inte om det här är nödvändigt. Lade till det för att kunna köra backend på render
 app.use(
   cors({
     origin: [
-      'https://minicord-git-main-panos-projects-5c79a583.vercel.app',
       'https://minicord-jet.vercel.app',
-      'http://localhost:3000',
-      'http://localhost:5173',
-      'http://localhost:8080',
-      'https://minicord-sc84.onrender.com',
     ],
     credentials: true,
   }),
@@ -33,7 +27,7 @@ app.post('/login', async (req: Request<void, void, Account, void>, res: Response
     const result = await client.query<Account>('SELECT * FROM users WHERE username = $1', [
       account.username,
     ]);
-
+    
     if (result.rows.length === 0) {
       return res.status(401).json({ error: 'Fel användarnamn eller lösenord.' });
     }
@@ -41,7 +35,7 @@ app.post('/login', async (req: Request<void, void, Account, void>, res: Response
     const dbUser = result.rows[0];
 
     if (dbUser?.password !== account.password) {
-      return res.status(401).json({ error: 'Fel användarnam eller lösenord.' });
+      return res.status(401).json({ error: 'Fel användarnamn eller lösenord.' });
     }
 
     return res.status(200).json({ dbUser });
@@ -219,11 +213,7 @@ const httpServer = http.createServer(app);
 const io = new Server(httpServer, {
   cors: {
     origin: [
-      'http://localhost:5173',
       'https://minicord-jet.vercel.app',
-      'https://minicord-git-master-panos-projects-5c79a583.vercel.app',
-      'http://localhost:8080',
-      'https://minicord-sc84.onrender.com',
     ],
     credentials: true,
     methods: ['GET', 'POST'],

@@ -11,9 +11,9 @@ export default function Servers({
   setCurrentUsername,
 }: ServersProps) {
   const [servers, setServers] = useState<ServerType[]>([]);
-  const [showCreateServerModal, setShowCreateServerModal] = useState<boolean>(false);
-  const [newServerName, setNewServerName] = useState<string>('');
-  const [joinServerName, setJoinServerName] = useState<string>('');
+  const [showCreateServerModal, setShowCreateServerModal] = useState(false);
+  const [newServerName, setNewServerName] = useState('');
+  const [joinServerName, setJoinServerName] = useState('');
 
   function getCurrentAccount() {
     return JSON.parse(sessionStorage.getItem('currentaccount') || 'null') as User | null;
