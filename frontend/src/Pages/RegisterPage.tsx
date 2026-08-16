@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Account } from '../Types';
-import {  useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { BACKEND_URL } from '../config.ts';
 
 function RegisterPage() {
@@ -16,7 +16,7 @@ function RegisterPage() {
       password
     };
 
-   const res =  await fetch(`${BACKEND_URL}/register`, {
+    const res = await fetch(`${BACKEND_URL}/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -59,7 +59,7 @@ function RegisterPage() {
             Register
           </button>
         </form>
-        <Link to='/'>Login</Link>
+        <Link to="/">Login</Link>
       </div>
     </div>
   );

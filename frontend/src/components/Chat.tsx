@@ -45,41 +45,41 @@ export default function Chat({ selectedServerId }: ChatProps) {
   }
 
   return (
-      <div className="chat-inner">
-        <div className="chat-header">
-          <h1>Channel</h1>
-        </div>
-
-        <div className="chat-section">
-          <ul className="chat-messages">
-            {messages.map((msg) => (
-              <li key={msg.id} className="chat-message">
-                <div className="chat-info">
-                  <strong>{msg.username}</strong>
-                  <span>{msg.time}</span>
-                </div>
-                <p>{msg.message}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="chat-input-row">
-          <input
-            type="text"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                sendMessage();
-              }
-            }}
-            placeholder="Message #general"
-          />
-          <button type="button" className="primary small" onClick={sendMessage}>
-            Send
-          </button>
-        </div>
+    <div className="chat-inner">
+      <div className="chat-header">
+        <h1>Channel</h1>
       </div>
+
+      <div className="chat-section">
+        <ul className="chat-messages">
+          {messages.map((msg) => (
+            <li key={msg.id} className="chat-message">
+              <div className="chat-info">
+                <strong>{msg.username}</strong>
+                <span>{msg.time}</span>
+              </div>
+              <p>{msg.message}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="chat-input-row">
+        <input
+          type="text"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              sendMessage();
+            }
+          }}
+          placeholder="Message #general"
+        />
+        <button type="button" className="primary small" onClick={sendMessage}>
+          Send
+        </button>
+      </div>
+    </div>
   );
 }
