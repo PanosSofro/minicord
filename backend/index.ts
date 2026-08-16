@@ -60,6 +60,7 @@ app.post('/register', async (req: Request<void, void, Account, void>, res: Respo
       account.password,
     ]);
   } catch (err) {
+    console.error('REGISTER ERROR:', err);
     return res.status(500).send(err);
   }
   res.status(201).send('');
@@ -74,6 +75,7 @@ app.post('/create-server', async (req: Request<void, void, ServerType, void>, re
       server.owner_id,
     ]);
   } catch (err) {
+    console.error('CREATE SERVER ERROR', err)
     return res.status(500).send(err);
   }
   res.status(201).send('');
@@ -101,6 +103,7 @@ app.post(
 
       return res.status(200).json({ members: members.rows });
     } catch (err) {
+      console.error('SERVER-MEMBERS ERROR', err)
       res.status(400).send('failed');
     }
   },
@@ -113,6 +116,7 @@ app.post('/get-members', async (req: Request<void, {}, { members: [] }, void>, r
     const users = await client.query('SELECT * FROM users WHERE id = ANY($1)', [members]);
     res.status(200).json({ users: users.rows });
   } catch (err) {
+    console.error('GET-MEMBERS ERROR', err)
     res.status(400).send({ error: 'Could not fetch users' });
   }
 });
@@ -146,6 +150,7 @@ app.post(
 
       return res.status(200).json({ serverId });
     } catch (err) {
+      console.error('JOIN-SERVER ERROR', err)
       return res.status(500).json({ error: 'Could not join server' });
     }
   },
@@ -181,6 +186,7 @@ app.post(
       ]);
       res.status(200).json({ message: 'Left server successfully' });
     } catch (err) {
+      console.error('LEAVE SERVER ERROR', err)
       res.status(500).json({ error: 'Could not leave server' });
     }
   },
