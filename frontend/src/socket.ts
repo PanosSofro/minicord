@@ -1,4 +1,4 @@
 import { io } from 'socket.io-client';
+import { BACKEND_URL } from './config.ts';
 
-const SOCKET_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080';
-export const socket = io(SOCKET_URL);
+export const socket = io(BACKEND_URL);
