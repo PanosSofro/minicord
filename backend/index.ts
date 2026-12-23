@@ -54,15 +54,27 @@ app.post('/login', async (req: Request<void, void, Account, void>, res: Response
 app.post('/register', async (req: Request<void, void, Account, void>, res: Response) => {
   const account = req.body;
 
+  if (!account?.username?.trim() || !account?.password) {
+    return res.status(400).json({ error: 'Username and password are required.' });
+  }
+
+  if (account.password.length < 6) {
+    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+  }
+
   try {
     await client.query('INSERT INTO users (username, password) VALUES ($1, $2)', [
-      account.username,
+      account.username.trim(),
       account.password,
     ]);
-  } catch (err) {
-    return res.status(500).send(err);
+  } catch (err: unknown) {
+    if (typeof err === 'object' && err !== null && 'code' in err && err.code === '23505') {
+      return res.status(409).json({ error: 'That username is already taken.' });
+    }
+    console.error('REGISTER ERROR:', err);
+    return res.status(500).json({ error: 'Could not create account. Please try again.' });
   }
-  res.status(201).send('');
+  return res.status(201).json({ success: true });
 });
 
 app.post('/create-server', async (req: Request<void, void, ServerType, void>, res: Response) => {
