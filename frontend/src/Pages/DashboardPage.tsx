@@ -1,19 +1,19 @@
 import { useState } from 'react';
-import Servers from '../components/Servers.tsx';
-import Chat from '../components/Chat.tsx';
-import type { User } from '../Types.ts';
+import Servers from '../components/Servers';
+import Chat from '../components/Chat';
+import type { User } from '../Types';
 
 function DashboardPage() {
   const [selectedServerId, setSelectedServerId] = useState<number | null>(null);
   const [serverMembers, setServerMembers] = useState<User[]>([]);
-  const [currentUsername, setCurrentUsername] = useState<string>('');
+  const [currentUsername, setCurrentUsername] = useState('');
 
   return (
     <div>
       <h1 style={{ textAlign: 'center' }}>Minicord</h1>
       <div className="dashboard-page">
         <div className="servers-panel">
-          <h1>{currentUsername.toLocaleUpperCase()}</h1>
+          <h2>{currentUsername.toUpperCase()}</h2>
           <Servers
             selectedServerId={selectedServerId}
             setSelectedServerId={setSelectedServerId}
@@ -28,8 +28,8 @@ function DashboardPage() {
           <h3 className="members-header">MEMBERS — {serverMembers.length}</h3>
           <div className="members-list">
             {serverMembers.map((mem) => (
-              <div key={mem.id || mem.username} className="member-card">
-                <span className="member-name">{mem.username.toLocaleUpperCase()}</span>
+              <div key={mem.id} className="member-card">
+                <span className="member-name">{mem.username.toUpperCase()}</span>
               </div>
             ))}
           </div>

@@ -8,12 +8,12 @@ export default function Servers({
   selectedServerId,
   setSelectedServerId,
   setServerMembers,
-  setCurrentUsername,
+  setCurrentUsername
 }: ServersProps) {
   const [servers, setServers] = useState<ServerType[]>([]);
-  const [showCreateServerModal, setShowCreateServerModal] = useState<boolean>(false);
-  const [newServerName, setNewServerName] = useState<string>('');
-  const [joinServerName, setJoinServerName] = useState<string>('');
+  const [showCreateServerModal, setShowCreateServerModal] = useState(false);
+  const [newServerName, setNewServerName] = useState('');
+  const [joinServerName, setJoinServerName] = useState('');
 
   function getCurrentAccount() {
     return JSON.parse(sessionStorage.getItem('currentaccount') || 'null') as User | null;
@@ -23,7 +23,7 @@ export default function Servers({
     const res = await fetch(`${BACKEND_URL}/server-members`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serverId }),
+      body: JSON.stringify({ serverId })
     });
 
     const response: MembersResponse = await res.json();
@@ -33,7 +33,7 @@ export default function Servers({
     const getUsersRes = await fetch(`${BACKEND_URL}/get-members`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ members: memberIds }),
+      body: JSON.stringify({ members: memberIds })
     });
 
     const getUsersResponse: GetUsersRes = await getUsersRes.json();
@@ -62,7 +62,7 @@ export default function Servers({
     await fetch(`${BACKEND_URL}/leave-server`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serverId, userId: currAcc.id }),
+      body: JSON.stringify({ serverId, userId: currAcc.id })
     });
     if (selectedServerId === serverId) {
       setSelectedServerId(null);
@@ -79,8 +79,8 @@ export default function Servers({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         serverName: joinServerName.trim(),
-        userId: currAcc.id,
-      }),
+        userId: currAcc.id
+      })
     });
 
     setJoinServerName('');
@@ -96,8 +96,8 @@ export default function Servers({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: newServerName.trim(),
-        owner_id: currAcc.id,
-      }),
+        owner_id: currAcc.id
+      })
     });
 
     setNewServerName('');
