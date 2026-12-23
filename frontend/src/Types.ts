@@ -1,9 +1,10 @@
 export interface Account {
-    username: string,
-    password: string
+  username: string;
+  password: string;
 }
 
 export interface MessageData {
+  id: string;
   username: string;
   message: string;
   time: string;
@@ -15,21 +16,21 @@ export interface ChatProps {
 }
 
 export interface User {
-    created: null,
-    id: number,
-    username: string,
-    password: string,
+  created: null;
+  id: number;
+  username: string;
+  password: string;
 }
 
 export interface ServersProps {
-    selectedServerId: number | null;
-    setSelectedServerId: (serverId: number | null) => void;
-    setServerMembers: (members: User[]) => void;
-    setCurrentUsername: (username: string) => void;
+  selectedServerId: number | null;
+  setSelectedServerId: (serverId: number | null) => void;
+  setServerMembers: (members: User[]) => void;
+  setCurrentUsername: (username: string) => void;
 }
 
 export interface MembersResponse {
-    members: { user_id: number }[];
+  members: { user_id: number }[];
 }
 
 export interface GetUsersRes {

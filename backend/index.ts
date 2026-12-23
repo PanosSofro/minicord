@@ -9,19 +9,11 @@ import socketHandler from './socket.ts';
 
 const app = express();
 
-//Vet inte om det här är nödvändigt. Lade till det för att kunna köra backend på render
 app.use(
   cors({
-    origin: [
-      'https://minicord-git-main-panos-projects-5c79a583.vercel.app',
-      'https://minicord-jet.vercel.app',
-      'http://localhost:3000',
-      'http://localhost:5173',
-      'http://localhost:8080',
-      'https://minicord-sc84.onrender.com',
-    ],
-    credentials: true,
-  }),
+    origin: ['https://minicord-jet.vercel.app', 'http://localhost:5173', 'http://localhost:8080'],
+    credentials: true
+  })
 );
 
 app.use(express.json());
@@ -31,7 +23,7 @@ app.post('/login', async (req: Request<void, void, Account, void>, res: Response
     const account = req.body;
 
     const result = await client.query<Account>('SELECT * FROM users WHERE username = $1', [
-      account.username,
+      account.username
     ]);
 
     if (result.rows.length === 0) {
@@ -41,7 +33,7 @@ app.post('/login', async (req: Request<void, void, Account, void>, res: Response
     const dbUser = result.rows[0];
 
     if (dbUser?.password !== account.password) {
-      return res.status(401).json({ error: 'Fel användarnam eller lösenord.' });
+      return res.status(401).json({ error: 'Fel användarnamn eller lösenord.' });
     }
 
     return res.status(200).json({ dbUser });
@@ -83,9 +75,10 @@ app.post('/create-server', async (req: Request<void, void, ServerType, void>, re
   try {
     await client.query('INSERT INTO servers (name, owner_id) VALUES ($1, $2)', [
       server.name,
-      server.owner_id,
+      server.owner_id
     ]);
   } catch (err) {
+    console.error('CREATE SERVER ERROR', err);
     return res.status(500).send(err);
   }
   res.status(201).send('');
@@ -98,13 +91,13 @@ app.post(
 
     if (!serverId) {
       return res.status(400).json({
-        error: 'serverId is required',
+        error: 'serverId is required'
       });
     }
 
     try {
       const members = await client.query('SELECT user_id FROM server_users WHERE server_id = $1', [
-        serverId,
+        serverId
       ]);
 
       if (members.rows.length === 0) {
@@ -113,9 +106,10 @@ app.post(
 
       return res.status(200).json({ members: members.rows });
     } catch (err) {
+      console.error('SERVER-MEMBERS ERROR', err);
       res.status(400).send('failed');
     }
-  },
+  }
 );
 
 app.post('/get-members', async (req: Request<void, {}, { members: [] }, void>, res: Response) => {
@@ -125,6 +119,7 @@ app.post('/get-members', async (req: Request<void, {}, { members: [] }, void>, r
     const users = await client.query('SELECT * FROM users WHERE id = ANY($1)', [members]);
     res.status(200).json({ users: users.rows });
   } catch (err) {
+    console.error('GET-MEMBERS ERROR', err);
     res.status(400).send({ error: 'Could not fetch users' });
   }
 });
@@ -140,7 +135,7 @@ app.post(
 
     try {
       const serverResult = await client.query('SELECT id FROM servers WHERE name = $1', [
-        serverName.trim(),
+        serverName.trim()
       ]);
 
       if (serverResult.rows.length === 0) {
@@ -153,14 +148,15 @@ app.post(
         `INSERT INTO server_users (server_id, user_id)
        VALUES ($1, $2)
        ON CONFLICT (user_id, server_id) DO NOTHING`,
-        [serverId, userId],
+        [serverId, userId]
       );
 
       return res.status(200).json({ serverId });
     } catch (err) {
+      console.error('JOIN-SERVER ERROR', err);
       return res.status(500).json({ error: 'Could not join server' });
     }
-  },
+  }
 );
 
 app.get(
@@ -168,17 +164,17 @@ app.get(
   async (req: Request<{ userID: string }, void, void, void>, res: Response) => {
     const { rows } = await client.query<{ server_id: number }>(
       'SELECT server_id FROM server_users WHERE user_id = $1',
-      [req.params.userID],
+      [req.params.userID]
     );
 
     const server_ids: Number[] = rows.map((id) => id.server_id);
 
     const servers = await client.query<ServerType>('SELECT * FROM servers WHERE id = ANY($1)', [
-      server_ids,
+      server_ids
     ]);
 
     res.json(servers.rows);
-  },
+  }
 );
 
 app.post(
@@ -189,13 +185,14 @@ app.post(
     try {
       await client.query('DELETE FROM server_users WHERE server_id = $1 AND user_id = $2', [
         serverId,
-        userId,
+        userId
       ]);
       res.status(200).json({ message: 'Left server successfully' });
     } catch (err) {
+      console.error('LEAVE SERVER ERROR', err);
       res.status(500).json({ error: 'Could not leave server' });
     }
-  },
+  }
 );
 
 app.delete(
@@ -209,7 +206,7 @@ app.delete(
 
     const result = await client.query<Number>(
       'DELETE FROM servers WHERE id = $1 AND owner_id = $2 RETURNING id',
-      [serverId, userId],
+      [serverId, userId]
     );
 
     if (result.rowCount === 0) {
@@ -217,23 +214,17 @@ app.delete(
     }
 
     res.status(200).json({ success: true });
-  },
+  }
 );
 
 const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
   cors: {
-    origin: [
-      'http://localhost:5173',
-      'https://minicord-jet.vercel.app',
-      'https://minicord-git-master-panos-projects-5c79a583.vercel.app',
-      'http://localhost:8080',
-      'https://minicord-sc84.onrender.com',
-    ],
+    origin: ['https://minicord-jet.vercel.app', 'http://localhost:5173', 'http://localhost:8080'],
     credentials: true,
-    methods: ['GET', 'POST'],
-  },
+    methods: ['GET', 'POST']
+  }
 });
 
 socketHandler(io);

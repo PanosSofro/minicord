@@ -10,7 +10,7 @@ function App() {
       children: [
         { element: <LandingPage />, path: '/' },
         { element: <RegisterPage />, path: '/register' },
-        { element: <Dashboard />, path: '/dashboard/:userID' },
+        { element: <Dashboard />, path: '/dashboard/:userID' }
       ],
       element: (
         <div className="app-shell">
@@ -18,8 +18,8 @@ function App() {
             <Outlet />
           </main>
         </div>
-      ),
-    },
+      )
+    }
   ]);
 
   return <RouterProvider router={router} />;
