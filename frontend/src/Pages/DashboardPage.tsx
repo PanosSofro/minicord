@@ -10,7 +10,6 @@ function DashboardPage() {
 
   return (
     <div>
-      <h1 style={{ textAlign: 'center' }}>Minicord</h1>
       <div className="dashboard-page">
         <div className="servers-panel">
           <h2>{currentUsername.toUpperCase()}</h2>
