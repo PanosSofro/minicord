@@ -1,6 +1,6 @@
 # MiniCord
 
-A full-stack, real-time chat app inspired by Discord. Users can register, create or join servers, manage memberships, and chat with other members in real time.
+A full-stack, real-time chat app inspired by Discord. Users can register, create or join servers, and chat with other members in real time.
 
 **Live demo:** [minicord-jet.vercel.app](https://minicord-jet.vercel.app/)
 
